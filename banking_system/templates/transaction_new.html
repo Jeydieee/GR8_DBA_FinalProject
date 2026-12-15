@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}New {{ kind }} - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>New {{ kind }}</h1>
+<p class="sub">Only active accounts are listed. A posted transaction cannot be edited; mistakes are fixed with a reversal.</p></div>
+<div><a class="btn {{ '' if kind=='deposit' else 'ghost' }}" href="{{ url_for('transaction_new', type='deposit') }}">Deposit</a>
+<a class="btn {{ '' if kind=='withdrawal' else 'ghost' }}" href="{{ url_for('transaction_new', type='withdrawal') }}">Withdrawal</a></div></div>
+<form class="card" method="post" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="type" value="{{ kind }}">
+  <div class="field"><label for="account_id">Account *</label>
+    <select id="account_id" name="account_id" required><option value="">Select an account</option>
+    {% for o in options %}<option value="{{ o.account_id }}" {{ 'selected' if selected|string==o.account_id|string }}>{{ o.account_no }} - {{ o.holders }} ({{ o.balance|money }})</option>{% endfor %}</select></div>
+  <div class="field"><label for="amount">Amount (PHP) *</label><input id="amount" name="amount" inputmode="decimal" required placeholder="0.00" value="{{ form.get('amount','') }}">
+    {% if kind == 'withdrawal' %}<div class="hint">A withdrawal that would leave the account below its type's minimum balance is rejected.</div>{% endif %}</div>
+  <div class="field"><label for="remarks">Remarks</label><input id="remarks" name="remarks" maxlength="255" value="{{ form.get('remarks','') }}"></div>
+  <button class="btn">Post {{ kind }}</button> <a class="btn ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+</form>
+{% endblock %}

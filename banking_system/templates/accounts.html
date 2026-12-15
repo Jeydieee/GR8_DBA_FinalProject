@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Accounts - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Accounts</h1><p class="sub">Savings, checking and time deposit accounts.</p></div>
+  <a class="btn" href="{{ url_for('account_new') }}">Open account</a></div>
+<form class="filters" method="get">
+  <div class="field"><label for="q">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Account no. or holder name"></div>
+  <div class="field"><label for="type">Type</label><select id="type" name="type"><option value="">All</option>
+    {% for t in types %}<option value="{{ t.type_id }}" {{ 'selected' if type_id==t.type_id|string }}>{{ t.name }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>
+    {% for s in ['active','frozen','closed'] %}<option value="{{ s }}" {{ 'selected' if status==s }}>{{ s }}</option>{% endfor %}</select></div>
+  <button class="btn">Filter</button>
+</form>
+<div class="tablewrap">
+{% if rows %}
+<table><thead><tr><th>Account no.</th><th>Type</th><th>Holders</th><th>Branch</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>
+{% for a in rows %}
+<tr><td><a class="mono" href="{{ url_for('account_detail', account_id=a.account_id) }}">{{ a.account_no }}</a></td><td>{{ a.account_type }}</td>
+<td>{{ a.holders }}</td><td>{{ a.branch }}</td><td class="num">{{ a.balance|money }}</td><td><span class="tag {{ a.status }}">{{ a.status }}</span></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No accounts match.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}New transfer - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>New transfer</h1>
+<p class="sub">A transfer posts a debit and a credit together. If either part fails, nothing is saved.</p></div></div>
+<form class="card" method="post" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="from_id">From account *</label>
+    <select id="from_id" name="from_id" required><option value="">Select source account</option>
+    {% for o in options %}<option value="{{ o.account_id }}" {{ 'selected' if form.get('from_id')==o.account_id|string }}>{{ o.account_no }} - {{ o.holders }} ({{ o.balance|money }})</option>{% endfor %}</select></div>
+  <div class="field"><label for="to_id">To account *</label>
+    <select id="to_id" name="to_id" required><option value="">Select destination account</option>
+    {% for o in options %}<option value="{{ o.account_id }}" {{ 'selected' if form.get('to_id')==o.account_id|string }}>{{ o.account_no }} - {{ o.holders }}</option>{% endfor %}</select></div>
+  <div class="row">
+    <div class="field"><label for="amount">Amount (PHP) *</label><input id="amount" name="amount" inputmode="decimal" required placeholder="0.00" value="{{ form.get('amount','') }}"></div>
+    <div class="field"><label for="purpose">Purpose</label><input id="purpose" name="purpose" maxlength="255" value="{{ form.get('purpose','') }}"></div>
+  </div>
+  <button class="btn">Transfer funds</button> <a class="btn ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+</form>
+{% endblock %}

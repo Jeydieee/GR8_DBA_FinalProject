@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Register client' if mode=='new' else 'Edit client' }} - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ 'Register client' if mode=='new' else 'Edit client' }}</h1>
+<p class="sub">Fields marked * are required.</p></div></div>
+<form class="card" method="post" style="max-width:720px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row">
+    <div class="field"><label for="first_name">First name *</label><input id="first_name" name="first_name" maxlength="50" required value="{{ c.first_name or '' }}"></div>
+    <div class="field"><label for="last_name">Last name *</label><input id="last_name" name="last_name" maxlength="50" required value="{{ c.last_name or '' }}"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="birth_date">Birth date *</label><input id="birth_date" name="birth_date" type="date" required value="{{ c.birth_date or '' }}"></div>
+    <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" maxlength="15" value="{{ c.phone or '' }}"></div>
+  </div>
+  <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="50" value="{{ c.email or '' }}"></div>
+  <div class="field"><label for="address">Address</label><input id="address" name="address" maxlength="255" value="{{ c.address or '' }}"></div>
+  <div class="row">
+    <div class="field"><label for="id_type">ID type</label>
+      <select id="id_type" name="id_type"><option value="">None</option>
+      {% for t in id_types %}<option {{ 'selected' if c.id_type==t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="id_number">ID number</label><input id="id_number" name="id_number" maxlength="50" value="{{ c.id_number or '' }}">
+      <div class="hint">The ID type and number together must be unique.</div></div>
+  </div>
+  <button class="btn">{{ 'Register client' if mode=='new' else 'Save changes' }}</button>
+  <a class="btn ghost" href="{{ url_for('clients') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Add user' if mode=='new' else 'Edit user' }} - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ 'Add user' if mode=='new' else 'Edit user' }}</h1></div></div>
+<form class="card" method="post" style="max-width:600px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="full_name">Full name *</label><input id="full_name" name="full_name" maxlength="100" required value="{{ u.get('full_name','') }}"></div>
+  <div class="field"><label for="username">Username *</label>
+    {% if mode == 'new' %}<input id="username" name="username" maxlength="50" required value="{{ u.get('username','') }}">
+    {% else %}<input id="username" value="{{ u.username }}" disabled>{% endif %}</div>
+  <div class="row">
+    <div class="field"><label for="role">Role *</label><select id="role" name="role">
+      {% for r in ['teller','admin'] %}<option {{ 'selected' if u.get('role')==r }}>{{ r }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="branch_id">Branch *</label><select id="branch_id" name="branch_id">
+      {% for b in branches %}<option value="{{ b.branch_id }}" {{ 'selected' if u.get('branch_id')|string==b.branch_id|string }}>{{ b.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="field"><label for="password">{{ 'Password *' if mode=='new' else 'New password (leave blank to keep)' }}</label>
+    <input id="password" name="password" type="password" minlength="8" {{ 'required' if mode=='new' }} autocomplete="new-password">
+    <div class="hint">At least 8 characters. Stored only as a hash.</div></div>
+  <button class="btn">Save</button> <a class="btn ghost" href="{{ url_for('users') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Transaction history - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Transaction history</h1>
+<p class="sub">{{ 'All transactions in the system.' if is_admin else 'Transactions you processed.' }} Showing up to 200 newest.</p></div></div>
+<form class="filters" method="get">
+  <div class="field"><label for="from">From</label><input id="from" type="date" name="from" value="{{ d_from }}"></div>
+  <div class="field"><label for="to">To</label><input id="to" type="date" name="to" value="{{ d_to }}"></div>
+  <div class="field"><label for="type">Type</label><select id="type" name="type"><option value="">All</option>
+    {% for t in ['deposit','withdrawal','transfer_in','transfer_out','reversal'] %}<option value="{{ t }}" {{ 'selected' if ttype==t }}>{{ t.replace('_',' ') }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="q">Account / reference</label><input id="q" name="q" value="{{ q }}"></div>
+  <button class="btn">Filter</button>
+</form>
+<div class="tablewrap">
+{% if rows %}
+<table><thead><tr><th>When</th><th>Reference</th><th>Account</th><th>Type</th><th class="num">Amount</th><th class="num">Balance after</th>{% if is_admin %}<th>Processed by</th>{% endif %}</tr></thead><tbody>
+{% for t in rows %}
+<tr><td>{{ t.txn_timestamp|dt }}</td><td><a class="mono" href="{{ url_for('transaction_detail', txn_id=t.transaction_id) }}">{{ t.reference_no }}</a></td>
+<td class="mono">{{ t.account_no }}</td><td><span class="tag {{ t.txn_type }}">{{ t.txn_type.replace('_',' ') }}</span></td>
+<td class="num">{{ t.amount|money }}</td><td class="num">{{ t.balance_after|money }}</td>{% if is_admin %}<td>{{ t.teller }}</td>{% endif %}</tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No transactions match.</div>{% endif %}
+</div>
+{% endblock %}

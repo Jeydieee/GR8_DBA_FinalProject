@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Receipt {{ t.reference_no }} - Banking System{% endblock %}
+{% block content %}
+<div class="head noprint"><div><h1>Transaction receipt</h1><p class="sub">Print this page to give the client a copy.</p></div>
+<div><button class="btn ghost" onclick="window.print()">Print receipt</button>
+<a class="btn ghost" href="{{ url_for('account_detail', account_id=t.account_id) }}">View account</a></div></div>
+<div class="receipt">
+  <h2>Banking System</h2><div class="c">Official transaction receipt</div>
+  <div style="text-align:center"><span class="tag {{ t.txn_type }}">{{ t.txn_type.replace('_',' ') }}</span></div>
+  <div class="amt">{{ t.amount|money }}</div>
+  <hr>
+  <dl>
+    <dt>Reference no.</dt><dd class="mono">{{ t.reference_no }}</dd>
+    <dt>Date and time</dt><dd>{{ t.txn_timestamp|dt }}</dd>
+    <dt>Account</dt><dd class="mono">{{ t.account_no }} ({{ t.account_type }})</dd>
+    <dt>Account holders</dt><dd>{{ t.holders }}</dd>
+    <dt>Balance after</dt><dd>{{ t.balance_after|money }}</dd>
+    {% if transfer %}<dt>Transfer</dt><dd>#{{ transfer.transfer_id }}: {{ transfer.from_acc }} &rarr; {{ transfer.to_acc }}</dd>{% endif %}
+    {% if original %}<dt>Reverses</dt><dd><a href="{{ url_for('transaction_detail', txn_id=original.transaction_id) }}">{{ original.reference_no }}</a></dd>{% endif %}
+    {% if t.remarks %}<dt>Remarks</dt><dd>{{ t.remarks }}</dd>{% endif %}
+    <dt>Processed by</dt><dd>{{ t.teller }}</dd>
+  </dl>
+  {% if reversal %}<hr><div class="flash error">This transaction was reversed by <a href="{{ url_for('transaction_detail', txn_id=reversal.transaction_id) }}">{{ reversal.reference_no }}</a>.</div>{% endif %}
+</div>
+{% if is_admin and t.txn_type in ('deposit','withdrawal') and not reversal %}
+<form class="card noprint" method="post" action="{{ url_for('transaction_reverse', txn_id=t.transaction_id) }}" style="max-width:520px;margin:20px auto"
+      onsubmit="return confirm('Post a reversal for this transaction?')">
+  <h2>Reverse this transaction</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="remarks">Reason</label><input id="remarks" name="remarks" maxlength="150" required></div>
+  <button class="btn danger">Post reversal</button>
+  <div class="hint">The original stays on record. A new linked reversal entry is added.</div>
+</form>
+{% endif %}
+{% endblock %}

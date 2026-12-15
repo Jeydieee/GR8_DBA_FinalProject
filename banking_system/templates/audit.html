@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Audit log - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Audit log</h1><p class="sub">Every important action is recorded. Entries cannot be changed or deleted.</p></div></div>
+<form class="filters" method="get">
+  <div class="field"><label for="table">Table</label><select id="table" name="table"><option value="">All</option>
+    {% for t in tables %}<option {{ 'selected' if table==t }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="action">Action</label><select id="action" name="action"><option value="">All</option>
+    {% for a in actions %}<option {{ 'selected' if action==a }}>{{ a }}</option>{% endfor %}</select></div>
+  <button class="btn">Filter</button>
+</form>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>When</th><th>User</th><th>Table</th><th>Record</th><th>Action</th><th>Old</th><th>New</th></tr></thead><tbody>
+{% for l in rows %}
+<tr><td>{{ l.log_id }}</td><td>{{ l.logged_at|dt }}</td><td class="mono">{{ l.username }}</td><td>{{ l.table_name }}</td><td>{{ l.record_id }}</td>
+<td><span class="tag">{{ l.action }}</span></td><td>{{ l.old_value or '' }}</td><td>{{ l.new_value or '' }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

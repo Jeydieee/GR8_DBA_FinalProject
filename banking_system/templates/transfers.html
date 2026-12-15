@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Transfer log - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Transfer log</h1><p class="sub">Each transfer links one debit and one credit transaction.</p></div>
+<a class="btn" href="{{ url_for('transfer_new') }}">New transfer</a></div>
+<div class="tablewrap">
+{% if rows %}
+<table><thead><tr><th>#</th><th>When</th><th>From</th><th>To</th><th class="num">Amount</th><th>Purpose</th><th>Processed by</th><th></th></tr></thead><tbody>
+{% for t in rows %}
+<tr><td>{{ t.transfer_id }}</td><td>{{ t.txn_timestamp|dt }}</td><td class="mono">{{ t.from_acc }}</td><td class="mono">{{ t.to_acc }}</td>
+<td class="num">{{ t.amount|money }}</td><td>{{ t.purpose or '' }}</td><td>{{ t.teller }}</td>
+<td><a href="{{ url_for('transaction_detail', txn_id=t.debit_id) }}">Receipt</a></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No transfers yet.</div>{% endif %}
+</div>
+{% endblock %}

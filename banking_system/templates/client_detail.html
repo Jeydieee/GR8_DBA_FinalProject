@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ c.first_name }} {{ c.last_name }} - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ c.first_name }} {{ c.last_name }} <span class="tag {{ c.status }}">{{ c.status }}</span></h1>
+<p class="sub">Client #{{ c.client_id }} &middot; registered {{ c.created_at|dt }}</p></div>
+<div><a class="btn ghost" href="{{ url_for('client_edit', client_id=c.client_id) }}">Edit details</a>
+{% if c.status == 'active' %}<a class="btn" href="{{ url_for('account_new') }}">Open account</a>{% endif %}
+{% if is_admin %}
+<form class="inline" method="post" action="{{ url_for('client_status', client_id=c.client_id) }}"
+  onsubmit="return confirm('{{ 'Deactivate' if c.status=='active' else 'Reactivate' }} this client?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn {{ 'danger' if c.status=='active' else 'ghost' }}">{{ 'Deactivate' if c.status=='active' else 'Reactivate' }}</button></form>
+{% endif %}</div></div>
+<div class="card"><dl>
+  <dt>Birth date</dt><dd>{{ c.birth_date }}</dd>
+  <dt>Phone</dt><dd>{{ c.phone or '-' }}</dd>
+  <dt>Email</dt><dd>{{ c.email or '-' }}</dd>
+  <dt>Address</dt><dd>{{ c.address or '-' }}</dd>
+  <dt>ID</dt><dd>{{ (c.id_type ~ ' ' ~ c.id_number) if c.id_type else '-' }}</dd>
+</dl></div>
+<h2>Accounts</h2>
+<div class="tablewrap">
+{% if accounts %}
+<table><thead><tr><th>Account no.</th><th>Type</th><th>Role</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>
+{% for a in accounts %}
+<tr><td><a class="mono" href="{{ url_for('account_detail', account_id=a.account_id) }}">{{ a.account_no }}</a></td><td>{{ a.type }}</td>
+<td>{{ a.holder_role }}</td><td class="num">{{ a.balance|money }}</td><td><span class="tag {{ a.status }}">{{ a.status }}</span></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">This client has no accounts yet.</div>{% endif %}
+</div>
+{% endblock %}

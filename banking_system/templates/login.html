@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in - Banking System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h1>Banking System</h1>
+    <p class="sub">Staff sign in</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <div class="field"><label for="username">Username</label><input id="username" name="username" autofocus required></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required></div>
+    <button class="btn" style="width:100%">Log in</button>
+    <div class="demo">Sample logins: <b>admin</b> / admin123 &middot; <b>teller</b> / teller123</div>
+  </form>
+</div>
+</body>
+</html>

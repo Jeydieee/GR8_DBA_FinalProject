@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Account summary - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Account summary</h1><p class="sub">Open and frozen accounts only in the totals.</p></div>
+<button class="btn ghost noprint" onclick="window.print()">Print</button></div>
+<div class="grid g2" style="margin-bottom:22px">
+  <div><h2>By account type</h2><div class="tablewrap"><table><thead><tr><th>Type</th><th class="num">Accounts</th><th class="num">Total</th><th class="num">Average</th></tr></thead><tbody>
+  {% for r in by_type %}<tr><td>{{ r.account_type }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.total|money }}</td><td class="num">{{ r.average|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+  <div><h2>By branch</h2><div class="tablewrap"><table><thead><tr><th>Branch</th><th class="num">Accounts</th><th class="num">Total</th></tr></thead><tbody>
+  {% for r in by_branch %}<tr><td>{{ r.branch }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.total|money }}</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<h2>All accounts</h2>
+<div class="tablewrap"><table><thead><tr><th>Account no.</th><th>Type</th><th>Holders</th><th>Branch</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>
+{% for a in rows %}<tr><td class="mono">{{ a.account_no }}</td><td>{{ a.account_type }}</td><td>{{ a.holders }}</td><td>{{ a.branch }}</td><td class="num">{{ a.balance|money }}</td><td><span class="tag {{ a.status }}">{{ a.status }}</span></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

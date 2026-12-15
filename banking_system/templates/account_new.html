@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Open account - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Open account</h1><p class="sub">The primary holder is registered together with the account.</p></div></div>
+<form class="card" method="post" style="max-width:720px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field"><label for="client_id">Primary holder *</label>
+    <select id="client_id" name="client_id" required><option value="">Select a client</option>
+    {% for c in clients %}<option value="{{ c.client_id }}" {{ 'selected' if form.get('client_id')==c.client_id|string }}>{{ c.last_name }}, {{ c.first_name }}{% if c.id_number %} ({{ c.id_number }}){% endif %}</option>{% endfor %}</select>
+    <div class="hint">Only active clients are listed. <a href="{{ url_for('client_new') }}">Register a new client</a></div></div>
+  <div class="row">
+    <div class="field"><label for="type_id">Account type *</label>
+      <select id="type_id" name="type_id" required>
+      {% for t in types %}<option value="{{ t.type_id }}" {{ 'selected' if form.get('type_id')==t.type_id|string }}>{{ t.name }} - min. balance {{ t.min_balance|money }}, {{ t.interest_rate }}% interest</option>{% endfor %}</select></div>
+    <div class="field"><label for="branch_id">Branch *</label>
+      <select id="branch_id" name="branch_id" required>
+      {% for b in branches %}<option value="{{ b.branch_id }}" {{ 'selected' if (form.get('branch_id') or session.get('branch')|string)==b.branch_id|string }}>{{ b.name }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="joint_id">Joint holder (optional)</label>
+      <select id="joint_id" name="joint_id"><option value="">None</option>
+      {% for c in clients %}<option value="{{ c.client_id }}" {{ 'selected' if form.get('joint_id')==c.client_id|string }}>{{ c.last_name }}, {{ c.first_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="initial">Initial deposit (optional)</label><input id="initial" name="initial" inputmode="decimal" placeholder="0.00" value="{{ form.get('initial','') }}"></div>
+  </div>
+  <button class="btn">Open account</button> <a class="btn ghost" href="{{ url_for('accounts') }}">Cancel</a>
+</form>
+{% endblock %}

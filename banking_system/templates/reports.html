@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Reports - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Reports</h1><p class="sub">{{ 'All branches and tellers.' if is_admin else 'Transaction reports cover your own transactions.' }}</p></div></div>
+<div class="grid g3 tiles">
+  <a class="tile" href="{{ url_for('report_daily') }}"><b>Daily transactions</b>Totals by type and a full listing for any date.</a>
+  <a class="tile" href="{{ url_for('report_accounts') }}"><b>Account summary</b>Balances by account type and branch, plus every account.</a>
+  <a class="tile" href="{{ url_for('report_clients') }}"><b>Client list</b>Every client with their number of accounts and total balance.</a>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Daily transactions - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Daily transactions</h1><p class="sub">{{ day.strftime('%A, %B %d, %Y') }}{% if not is_admin %} &middot; your transactions{% endif %}</p></div>
+<button class="btn ghost noprint" onclick="window.print()">Print</button></div>
+<form class="filters noprint" method="get"><div class="field"><label for="date">Date</label><input id="date" type="date" name="date" value="{{ day }}"></div><button class="btn">Show</button></form>
+<h2>Totals by type</h2>
+<div class="tablewrap" style="margin-bottom:22px">
+{% if summary %}
+<table><thead><tr><th>Type</th><th class="num">Count</th><th class="num">Total amount</th></tr></thead><tbody>
+{% for s in summary %}<tr><td><span class="tag {{ s.txn_type }}">{{ s.txn_type.replace('_',' ') }}</span></td><td class="num">{{ s.n }}</td><td class="num">{{ s.total|money }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">No transactions on this date.</div>{% endif %}
+</div>
+{% if detail %}
+<h2>All transactions</h2>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Reference</th><th>Account</th><th>Type</th><th class="num">Amount</th><th>Processed by</th></tr></thead><tbody>
+{% for t in detail %}<tr><td>{{ t.txn_timestamp.strftime('%I:%M %p') }}</td><td><a class="mono" href="{{ url_for('transaction_detail', txn_id=t.transaction_id) }}">{{ t.reference_no }}</a></td>
+<td class="mono">{{ t.account_no }}</td><td><span class="tag {{ t.txn_type }}">{{ t.txn_type.replace('_',' ') }}</span></td><td class="num">{{ t.amount|money }}</td><td>{{ t.teller }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

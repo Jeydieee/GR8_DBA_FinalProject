@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Clients - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Clients</h1><p class="sub">Search and manage client profiles.</p></div>
+  <a class="btn" href="{{ url_for('client_new') }}">Register client</a></div>
+<form class="filters" method="get">
+  <div class="field"><label for="q">Search</label><input id="q" name="q" value="{{ q }}" placeholder="Name, ID number or email"></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status"><option value="">All</option>
+      <option value="active" {{ 'selected' if status=='active' }}>Active</option>
+      <option value="inactive" {{ 'selected' if status=='inactive' }}>Inactive</option></select></div>
+  <button class="btn">Search</button>
+</form>
+<div class="tablewrap">
+{% if rows %}
+<table><thead><tr><th>Name</th><th>Birth date</th><th>Contact</th><th>ID</th><th class="num">Accounts</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in rows %}
+<tr><td><a href="{{ url_for('client_detail', client_id=c.client_id) }}">{{ c.last_name }}, {{ c.first_name }}</a></td>
+<td>{{ c.birth_date }}</td><td>{{ c.phone or '' }}<br><span class="hint">{{ c.email or '' }}</span></td>
+<td>{{ c.id_type or '' }}<br><span class="hint">{{ c.id_number or '' }}</span></td>
+<td class="num">{{ c.n_accounts }}</td><td><span class="tag {{ c.status }}">{{ c.status }}</span></td>
+<td><a href="{{ url_for('client_edit', client_id=c.client_id) }}">Edit</a></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No clients match your search.</div>{% endif %}
+</div>
+{% endblock %}

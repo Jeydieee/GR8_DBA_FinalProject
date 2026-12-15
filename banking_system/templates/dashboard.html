@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Dashboard</h1><p class="sub">Welcome back, {{ current_user }}.</p></div>
+  <div><a class="btn" href="{{ url_for('transaction_new', type='deposit') }}">New deposit</a>
+  <a class="btn ghost" href="{{ url_for('transaction_new', type='withdrawal') }}">New withdrawal</a>
+  <a class="btn ghost" href="{{ url_for('transfer_new') }}">New transfer</a></div></div>
+<div class="grid g4" style="margin-bottom:20px">
+  <div class="stat"><div class="n">{{ stats.clients }}</div><div class="l">Active clients</div></div>
+  <div class="stat"><div class="n">{{ stats.accounts }}</div><div class="l">Active accounts</div></div>
+  <div class="stat"><div class="n">{{ stats.deposits|money }}</div><div class="l">Total balances held</div></div>
+  <div class="stat"><div class="n">{{ today.n }}</div><div class="l">{{ 'Transactions today' if is_admin else 'Your transactions today' }} ({{ today.volume|money }})</div></div>
+</div>
+<h2>{{ 'Recent transactions' if is_admin else 'Your recent transactions' }}</h2>
+<div class="tablewrap">
+{% if recent %}
+<table><thead><tr><th>When</th><th>Account</th><th>Type</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+{% for r in recent %}
+<tr><td>{{ r.txn_timestamp|dt }}</td><td class="mono">{{ r.account_no }}</td><td><span class="tag {{ r.txn_type }}">{{ r.txn_type.replace('_',' ') }}</span></td>
+<td class="num">{{ r.amount|money }}</td><td><a href="{{ url_for('transaction_detail', txn_id=r.transaction_id) }}">Receipt</a></td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No transactions yet.</div>{% endif %}
+</div>
+{% endblock %}

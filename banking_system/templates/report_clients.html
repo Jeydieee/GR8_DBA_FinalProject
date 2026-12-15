@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Client list - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Client list</h1><p class="sub">Accounts and balances count only accounts that are not closed.</p></div>
+<button class="btn ghost noprint" onclick="window.print()">Print</button></div>
+<div class="tablewrap"><table><thead><tr><th>Client</th><th>Phone</th><th>Email</th><th>Status</th><th class="num">Accounts</th><th class="num">Total balance</th></tr></thead><tbody>
+{% for c in rows %}<tr><td><a href="{{ url_for('client_detail', client_id=c.client_id) }}">{{ c.last_name }}, {{ c.first_name }}</a></td><td>{{ c.phone or '' }}</td><td>{{ c.email or '' }}</td>
+<td><span class="tag {{ c.status }}">{{ c.status }}</span></td><td class="num">{{ c.n_accounts }}</td><td class="num">{{ c.total_balance|money }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

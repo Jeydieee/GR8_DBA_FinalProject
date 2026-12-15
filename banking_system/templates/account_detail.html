@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ a.account_no }} - Banking System{% endblock %}
+{% block content %}
+<div class="head"><div><h1 class="mono">{{ a.account_no }} <span class="tag {{ a.status }}">{{ a.status }}</span></h1>
+<p class="sub">{{ a.type_name|capitalize }} account &middot; {{ a.branch }} &middot; opened {{ a.opened_at|dt }}</p></div>
+{% if a.status == 'active' %}<div>
+  <a class="btn" href="{{ url_for('transaction_new', type='deposit', account=a.account_id) }}">Deposit</a>
+  <a class="btn ghost" href="{{ url_for('transaction_new', type='withdrawal', account=a.account_id) }}">Withdraw</a>
+  <a class="btn ghost" href="{{ url_for('transfer_new') }}">Transfer</a></div>{% endif %}</div>
+<div class="grid g2">
+  <div class="card"><h2>Balance</h2>
+    <div style="font-size:30px;font-weight:700">{{ a.balance|money }}</div>
+    <dl style="margin-top:12px"><dt>Minimum balance</dt><dd>{{ a.min_balance|money }}</dd><dt>Interest rate</dt><dd>{{ a.interest_rate }}%</dd><dt>Monthly fee</dt><dd>{{ a.monthly_fee|money }}</dd></dl>
+    {% if is_admin and a.status != 'closed' %}
+    <form method="post" action="{{ url_for('account_status', account_id=a.account_id) }}" style="margin-top:14px;display:flex;gap:8px;align-items:center"
+          onsubmit="return confirm('Change the account status?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <select name="status" style="width:auto">{% for s in ['active','frozen','closed'] %}<option {{ 'selected' if a.status==s }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn sm ghost">Change status</button></form>
+    {% endif %}
+  </div>
+  <div class="card"><h2>Holders</h2>
+    <table><tbody>{% for h in holders %}
+      <tr><td><a href="{{ url_for('client_detail', client_id=h.client_id) }}">{{ h.first_name }} {{ h.last_name }}</a></td><td><span class="tag">{{ h.holder_role }}</span></td></tr>
+    {% endfor %}</tbody></table>
+    {% if a.status != 'closed' and candidates %}
+    <form method="post" action="{{ url_for('account_add_holder', account_id=a.account_id) }}" style="margin-top:12px;display:flex;gap:8px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <select name="client_id" required><option value="">Add joint holder...</option>
+      {% for c in candidates %}<option value="{{ c.client_id }}">{{ c.last_name }}, {{ c.first_name }}</option>{% endfor %}</select>
+      <button class="btn sm">Add</button></form>
+    {% endif %}
+  </div>
+</div>
+<h2>Statement{% if not is_admin %} <span class="hint">(your transactions only)</span>{% endif %}</h2>
+<div class="tablewrap">
+{% if txns %}
+<table><thead><tr><th>When</th><th>Type</th><th>Reference</th><th>Remarks</th><th class="num">Amount</th><th class="num">Balance after</th></tr></thead><tbody>
+{% for t in txns %}
+<tr><td>{{ t.txn_timestamp|dt }}</td><td><span class="tag {{ t.txn_type }}">{{ t.txn_type.replace('_',' ') }}</span></td>
+<td><a class="mono" href="{{ url_for('transaction_detail', txn_id=t.transaction_id) }}">{{ t.reference_no }}</a></td><td>{{ t.remarks or '' }}</td>
+<td class="num {{ 'pos' if t.txn_type in ('deposit','transfer_in') else 'neg' if t.txn_type in ('withdrawal','transfer_out') else '' }}">{{ t.amount|money }}</td>
+<td class="num">{{ t.balance_after|money }}</td></tr>
+{% endfor %}</tbody></table>
+{% else %}<div class="empty">No transactions to show.</div>{% endif %}
+</div>
+{% endblock %}
